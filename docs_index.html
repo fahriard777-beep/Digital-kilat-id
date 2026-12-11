@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7c3aed">
+  <title>Digital ID</title>
+  <style>
+    :root {
+      --purple: #843cff;
+      --purple-light: #f5f0ff;
+      --ink: #1d293f;
+      --muted: #8798b3;
+      --line: #e8edf4;
+      --bg: #f6f8fb;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 13px;
+      color: white;
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #19c99a, #843cff);
+    }
+    .brand strong { font-size: 19px; }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); }
+    .logout, .support {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    main { width: min(760px, 100%); margin: auto; padding: 24px 22px 110px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    h1 { margin: 0; font-size: 30px; }
+    .subtitle { margin: 8px 0 22px; color: var(--muted); }
+    .card {
+      margin: 0 0 16px;
+      padding: 22px;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 3px 8px #1d293f0b;
+    }
+    .notice {
+      color: #6930d8;
+      background: var(--purple-light);
+      border-color: #e8ddff;
+      line-height: 1.6;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .label, .muted { color: var(--muted); }
+    .stat strong { display: block; margin-top: 10px; font-size: 34px; }
+    .balance {
+      background: linear-gradient(130deg, #975cff, #7029ed);
+      color: white;
+    }
+    .balance .muted { color: #eee5ff; }
+    .balance strong { display: block; margin-top: 8px; font-size: 42px; }
+    .balance-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      margin-top: 20px;
+      padding-top: 17px;
+      border-top: 1px solid #ffffff55;
+    }
+    .balance-row strong { margin-top: 5px; font-size: 20px; }
+    .field { margin: 14px 0; }
+    label { display: block; margin-bottom: 7px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 13px 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid #dfe5ef;
+      border-radius: 12px;
+    }
+    .btn {
+      padding: 13px 17px;
+      color: #fff;
+      background: var(--purple);
+      border: 0;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+    .btn.secondary {
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .btn.full { width: 100%; }
+    .row { display: flex; gap: 10px; }
+    .row > * { flex: 1; }
+    .warning {
+      color: #9a5700;
+      background: #fff9ec;
+      border-color: #ffe2a6;
+      line-height: 1.5;
+    }
+    .bottom-nav {
+      position: fixed;
+      z-index: 4;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      justify-content: center;
+      padding: 9px 4px max(10px, env(safe-area-inset-bottom));
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+    .nav-inner { display: flex; width: min(760px, 100%); }
+    .nav-item {
+      flex: 1;
+      padding: 5px 2px;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      font-size: 12px;
+    }
+    .nav-item span { display: block; margin-bottom: 4px; font-size: 22px; }
+    .nav-item.active { color: var(--purple); font-weight: 700; }
+    .toast {
+      position: fixed;
+      z-index: 5;
+      right: 16px;
+      bottom: 95px;
+      left: 16px;
+      display: none;
+      max-width: 500px;
+      margin: auto;
+      padding: 13px 16px;
+      color: white;
+      text-align: center;
+      background: #202b40;
+      border-radius: 12px;
+    }
+    .toast.show { display: block; }
+    @media (max-width: 520px) {
+      main { padding: 20px 15px 105px; }
+      .card { padding: 18px; }
+      h1 { font-size: 27px; }
+      .grid { gap: 10px; }
+      .topbar { padding: 13px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">D</div>
+      <div><strong>Digital ID</strong><small>Panel</small></div>
+    </div>
+    <a class="logout" href="https://wa.me/6289502729586" target="_blank" rel="noopener">Bantuan ↗</a>
+  </header>
+
+  <main>
+    <section class="page active" id="dashboard">
+      <h1>Dashboard</h1>
+      <p class="subtitle">Ringkasan akun Anda</p>
+      <div class="card notice">
+        <strong>Komisi per chat</strong><br>
+        Tarif yang ditampilkan: <strong>Rp4.000</strong> per chat berhasil.
+        Pengiriman hanya untuk penerima yang sudah memberikan persetujuan.
+      </div>
+      <div class="grid">
+        <div class="card stat"><span class="label">Perangkat online</span><strong>0</strong></div>
+        <div class="card stat"><span class="label">Chat berhasil</span><strong>0</strong></div>
+      </div>
+      <div class="card balance">
+        <span class="muted">Saldo tersedia</span>
+        <strong>Rp0</strong>
+        <div class="balance-row">
+          <div><span class="muted">Pendapatan</span><strong>Rp0</strong></div>
+          <div><span class="muted">Pesan sukses</span><strong>0</strong></div>
+        </div>
+      </div>
+      <div class="card warning">
+        <strong>Perhatian</strong><br>
+        Hindari mengirim pesan yang tidak diminta. Gunakan WhatsApp Business Platform
+        dan pastikan penerima telah menyetujui pesan.
+      </div>
+    </section>
+
+    <section class="page" id="devices">
+      <h1>Devices</h1>
+      <p class="subtitle">Pengelolaan koneksi WhatsApp</p>
+      <div class="grid">
+        <div class="card stat"><span class="label">Total perangkat</span><strong>0</strong></div>
+        <div class="card stat"><span class="label">Online</span><strong>0</strong></div>
+      </div>
+      <div class="card">
+        <strong>Hubungkan WhatsApp</strong>
+        <p class="muted">Koneksi perangkat perlu disiapkan melalui WhatsApp Business Platform.</p>
+        <button class="btn full" onclick="notify('Hubungkan WhatsApp Business Platform melalui backend terlebih dahulu.')">
+          Tambah perangkat
+        </button>
+      </div>
+    </section>
+
+    <section class="page" id="wallet">
+      <h1>Wallet</h1>
+      <p class="subtitle">Saldo dan penarikan</p>
+      <div class="card balance">
+        <span class="muted">Saldo tersedia</span>
+        <strong>Rp0</strong>
+      </div>
+      <div class="card">
+        <h3>Ajukan penarikan</h3>
+        <p class="muted">Minimum penarikan Rp20.000.</p>
+        <div class="field">
+          <label for="amount">Jumlah penarikan</label>
+          <input id="amount" type="number" min="20000" placeholder="Minimum Rp20.000">
+        </div>
+        <button class="btn full" onclick="withdraw()">Lanjutkan</button>
+      </div>
+    </section>
+
+    <section class="page" id="referrals">
+      <h1>Referrals</h1>
+      <p class="subtitle">Bagikan kode referral Anda</p>
+      <div class="card">
+        <span class="label">KODE REFERRAL</span>
+        <h2>Belum tersedia</h2>
+        <p class="muted">Kode referral akan tersedia setelah akun terhubung.</p>
+        <button class="btn secondary" onclick="notify('Hubungkan akun untuk mendapatkan link referral.')">Salin link</button>
+      </div>
+      <div class="card">
+        <span class="label">Total pendapatan referral</span>
+        <h2>Rp0</h2>
+        <span class="muted">Total referred: 0</span>
+      </div>
+    </section>
+
+    <section class="page" id="profile">
+      <h1>Profil</h1>
+      <p class="subtitle">Pengaturan akun dan pembayaran</p>
+      <div class="card">
+        <h3>Data rekening</h3>
+        <div class="field"><label for="name">Nama lengkap</label><input id="name" placeholder="Nama lengkap"></div>
+        <div class="field">
+          <label for="provider">Provider</label>
+          <select id="provider"><option>DANA</option><option>Transfer Bank</option></select>
+        </div>
+        <div class="field"><label for="account">Nomor rekening / wallet</label><input id="account" placeholder="Nomor tujuan"></div>
+        <button class="btn" onclick="notify('Penyimpanan rekening memerlukan backend yang aman.')">Simpan perubahan</button>
+      </div>
+      <div class="card">
+        <h3>Notifikasi Telegram</h3>
+        <div class="field"><label for="telegram">Telegram Chat ID</label><input id="telegram" placeholder="Contoh: 123456789"></div>
+        <button class="btn" onclick="notify('Notifikasi Telegram memerlukan konfigurasi backend.')">Simpan notifikasi</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <div class="nav-inner">
+      <button class="nav-item active" data-page="dashboard"><span>⌂</span>Dashboard</button>
+      <button class="nav-item" data-page="devices"><span>▯</span>Devices</button>
+      <button class="nav-item" data-page="wallet"><span>▣</span>Wallet</button>
+      <button class="nav-item" data-page="referrals"><span>♧</span>Referrals</button>
+      <button class="nav-item" data-page="profile"><span>♙</span>Profile</button>
+    </div>
+  </nav>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const navItems = document.querySelectorAll(".nav-item");
+    const pages = document.querySelectorAll(".page");
+
+    navItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        pages.forEach((page) => page.classList.toggle("active", page.id === item.dataset.page));
+        navItems.forEach((button) => button.classList.toggle("active", button === item));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    let toastTimer;
+    function notify(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function withdraw() {
+      const amount = Number(document.getElementById("amount").value);
+      if (!amount || amount < 20000) {
+        notify("Minimum penarikan adalah Rp20.000.");
+        return;
+      }
+      notify("Pengajuan belum dikirim. Fitur transaksi perlu backend.");
+    }
+  </script>
+</body>
+</html>
